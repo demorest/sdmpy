@@ -444,7 +444,9 @@ class BDFSpectralWindow(object):
         """Return number of polarization array elements for the given data
         type (cross or auto)."""
         pols = self.pols(type=type)
-        if type[0].lower() == 'c':
+        if pols==0:
+            return 0
+        elif type[0].lower() == 'c':
             return len(pols)
         elif type[0].lower() == 'a':
             return 4 if len(pols) == 3 else len(pols)  # 3==4 in BDF math! :)
@@ -464,7 +466,7 @@ class BDFSpectralWindow(object):
     def mshape(self, corr):
         """Return shape tuple of metadata array for this spectral window
         and correlation type (cross or auto)."""
-        return (self.numBin, len(self.pols(corr)))
+        return (self.numBin, self.npol(corr))
 
     def msize(self, corr):
         """Return size of metadata array for this spectral window and
