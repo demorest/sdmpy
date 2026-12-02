@@ -325,7 +325,7 @@ class Scan(object):
                         out[tidx, ii] = flagval
         return out
 
-    def syspower(self, field='requantizerGain'):
+    def syspower(self, field='requantizerGain', avgtime=True):
         """
         Return values from the SysPower table for this scan.  Dimensions
         are appropriate to be applied to bdf.get_data() results.  Allowed
@@ -350,19 +350,24 @@ class Scan(object):
         except KeyError:
             pass
 
+        sp = self.sdm['SysPower'].data
+
         # Output should have dims (T, A, S, B, C, P)
         # All will be length-1 except A, S, and P
         # TODO deal with polarization axis better somehow.. 
-        # TODO allow time variation within a scan instead of mean
         # TODO allow spw selection?
         nant = len(ants)
         nspw = len(spws)
         npol = 2
-        ntime = 1
+        if avgtime:
+            ntime = 1
+        else:
+            idx = numpy.where((sp.timeMid > t0) * (sp.timeMid < t1))
+            tsec = (sp.timeMid[idx]/1e9 + 0.5).astype(int)
+            ntime = tsec.max() - tsec.min() + 1
+            tsec0 = tsec.min()
         d_out = (ntime, nant, nspw, 1, 1, npol)
         out = numpy.zeros(d_out)
-
-        sp = self.sdm['SysPower'].data
 
         for iant, ant in enumerate(ants):
             for ispw, spw in enumerate(spws):
@@ -373,8 +378,14 @@ class Scan(object):
                         (sp.spectralWindowId == spw)
                         )
                 if len(idx[0])==0: continue
-                val = sp[field][idx].mean(0)
-                out[0,iant,ispw,0,0,:] = val
+                if avgtime:
+                    val = sp[field][idx].mean(0)
+                    out[0,iant,ispw,0,0,:] = val
+                else:
+                    isec = tsec - tsec0
+                    for i in range(len(isec)):
+                        val = sp[field][idx].take(i,axis=0)
+                        out[isec[i],iant,ispw,0,0,:] = val
 
         return out
 
