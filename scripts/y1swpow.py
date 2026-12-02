@@ -66,10 +66,11 @@ else:
         outf.append(open(sdmname+'.'+ants[iant].lower()+'.tsys' ,'w'))
 
 for i in range(nant):
+    stn = str(sdm['Antenna'][i].stationId)
     print('# TSYS file created by y1swpow.py', file=outf[i])
     print('# %s %.8f %.8f' % (ants[i], sdm.scan(1).startMJD,
             sdm.scan(len(sdm['Scan'])).endMJD), file=outf[i])
-    print("# antenna %s == %s" % (ants[i], str(sdm['Antenna'][i].name)), file=outf[i])
+    print("# antenna %s == %s %s" % (ants[i], str(sdm['Antenna'][i].name), str(sdm['Station'][stn].name)), file=outf[i])
     print('# Files searched for swiched power data include:', file=outf[i])
     print('#   %s' % sdmname, file=outf[i])
     print('# ant D.O.Y. dur(days) nRecChan (tsys, bandName)[nRecChan]', file=outf[i])
